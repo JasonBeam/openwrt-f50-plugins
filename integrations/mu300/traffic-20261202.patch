@@ -1,0 +1,57 @@
+--- a/traffic.js
++++ b/traffic.js
+@@ -4,6 +4,7 @@
+ 'require mu300.common as M';
+ 'require mu300.traffic-csv as TrafficCsv';
+ 'require mu300.traffic-controls as TrafficControls';
++'require mu300.traffic-xiaojing as TrafficXiaojing';
+ 
+ function formatUsage(n) { return M.fmtTrafficBytes(n); }
+ function trafficSlot() { return String(M.selectedSlot()); }
+@@ -49,6 +50,7 @@
+  <div class="mud-tr-line mud-tr-sub"><span id="mud-tr-daily"></span><span id="mud-tr-updated"></span></div>
+  <div class="mud-tr-warn" id="mud-tr-warning"></div>
+ </section>
++<section class="mud-card" style="margin-top:14px" id="mud-tr-xiaojing"></section>
+ <div class="mud-tr-grid">
+  <section class="mud-card">
+   <h3>套餐设置</h3>
+@@ -81,13 +83,13 @@
+ <section class="mud-card" style="margin-top:14px" id="mud-tr-csv"></section>
+ <div id="mud-tr-controls"></div>`;
+ 		M.localize(root); this.root = root; this.data = data || {};
+-		this.fill(this.data.config || {}); this._csv = TrafficCsv.attach(this, M, trafficSlot, function(slot) { return M.slotName(slot); }); this._controls = TrafficControls.attach(this, M, trafficSlot); this.paint(); this.wire();
+-		var self = this; this._poll = function() { return self.refresh(); }; poll.add(this._poll, 10);
++		this.fill(this.data.config || {}); this._csv = TrafficCsv.attach(this, M, trafficSlot, function(slot) { return M.slotName(slot); }); this._controls = TrafficControls.attach(this, M, trafficSlot); this._xiaojing = TrafficXiaojing.attach(this, M, trafficSlot); this.paint(); this.wire();
++		var self = this; this._poll = function() { return Promise.all([self.refresh(), self._xiaojing.refresh()]); }; poll.add(this._poll, 10);
+ 		M.simSelector(root);
+ 		return root;
+ 	},
+ 	unload: function() {
+-		this._disposed = true; this._epoch++; if (this._controls) this._controls.dispose();
++		this._disposed = true; this._epoch++; if (this._controls) this._controls.dispose(); if (this._xiaojing) this._xiaojing.dispose();
+ 		if (this._poll) poll.remove(this._poll);
+ 		if (this._toast) this._toast.close();
+ 	},
+@@ -187,10 +189,10 @@
+ 	},
+ 	wire: function() {
+ 		var self = this;
+-		this.root.querySelectorAll('input,select').forEach(function(input) { if (!input.closest('#mud-tr-csv') && !input.closest('#mud-tr-controls')) input.addEventListener('input', function() { self._dirty = true; }); });
++		this.root.querySelectorAll('input,select').forEach(function(input) { if (!input.closest('#mud-tr-csv') && !input.closest('#mud-tr-controls') && !input.closest('#mud-tr-xiaojing')) input.addEventListener('input', function() { self._dirty = true; }); });
+ 		this.q('refresh').onclick = function() { self.refresh(); };
+ 		this.q('clear').onclick = function() {
+-			if (self._csv.busy) return;
++			if (self._csv.busy || self._xiaojing.isBusy()) return;
+ 			if (self._mutating || self._confirming) return;
+ 			var slot = self._slot;
+ 			if (slot !== trafficSlot()) { self.refresh(); return; }
+@@ -202,7 +204,7 @@
+ 			}).finally(function() { self._confirming = false; });
+ 		};
+ 		this.q('save').onclick = function() {
+-			if (self._csv.busy) return;
++			if (self._csv.busy || self._xiaojing.isBusy()) return;
+ 			if (self._mutating || self._confirming) return;
+ 			var slot = self._slot;
+ 			if (slot !== trafficSlot()) { self.refresh(); return; }

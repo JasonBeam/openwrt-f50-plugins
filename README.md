@@ -12,21 +12,21 @@
 
 | 你需要什么 | 应该从哪里获取 | 注意 |
 | --- | --- | --- |
-| 按固定版本研究或构建独立 RA / 小鲸插件 | [v0.1.1 Release](https://github.com/JasonBeam/openwrt-f50-plugins/releases/tag/v0.1.1) | 最新已发布预发布版本；有版本说明和 SHA-256 校验 |
-| 今天新增的 MU300 集成版刷新间隔补丁 | [`main` 最新源码](https://github.com/JasonBeam/openwrt-f50-plugins/archive/refs/heads/main.zip) + [集成说明](integrations/mu300/README.md) | 2026-10-22 新增，**不在 v0.1.1 附件中**；仅用于匹配的已有集成部署 |
+| 按固定版本研究或构建独立 RA / 小鲸插件 | [v0.1.2 Release](https://github.com/JasonBeam/openwrt-f50-plugins/releases/tag/v0.1.2) | 最新预发布版本；有版本说明和 SHA-256 校验 |
+| 适配 2026-12-02 新版流量管理页面 | [v0.1.2 完整源码](https://github.com/JasonBeam/openwrt-f50-plugins/releases/tag/v0.1.2) + [集成说明](integrations/mu300/README-20261202.md) | 仅在匹配的已有 `f50.iot` 集成部署上使用；先核对页面哈希和补丁锚点 |
 
 **Release 用来固定版本，`main` 用来跟进开发。** 首页与教程会继续更新，旧 Release 附件不会随 `main` 自动变化。需要复现、分享或长期留档时优先使用固定版本；需要尚未发布的新功能时，选择对应源码提交并先核对兼容条件。
 
-### v0.1.1 下载文件怎么选
+### v0.1.2 下载文件怎么选
 
 | 文件 | 内容 |
 | --- | --- |
-| `openwrt-f50-plugins-v0.1.1-source.zip` | 独立插件完整源码、测试和当时的文档 |
-| `f50-ra-refresh-v0.1.1-source.zip` | RA 后台与对应 LuCI 源码 |
-| `f50-xiaojing-v0.1.1-source.zip` | 独立小鲸后台与 LuCI 源码，包版本仍为 0.1.0 |
+| `openwrt-f50-plugins-v0.1.2-source.zip` | 完整源码、测试、文档及 `integrations/mu300` 新版页面适配 |
+| `f50-ra-refresh-v0.1.2-source.zip` | RA 后台与对应 LuCI 源码 |
+| `f50-xiaojing-v0.1.2-source.zip` | 独立小鲸后台与 LuCI 源码；不包含已有集成部署的页面补丁 |
 | `SHA256SUMS.txt` | 附件校验值 |
 
-这里的仓库版本、单个包版本和设备固件版本是不同概念。v0.1.1 不表示四个包都变成了 0.1.1，也不表示设备固件被升级。
+这里的仓库版本、单个包版本和设备固件版本是不同概念。v0.1.2 不表示独立包都变成了 0.1.2，也不表示设备固件被升级。
 
 需要更完整的选择依据，见[main 与 Release 怎么选](docs/VERSIONS.md)。哪些功能适合做成 IPK / OpenWrt APK、如何构建，见[打包建议](docs/PACKAGING.md)。
 
@@ -48,7 +48,7 @@
 
 ### 路线二：已有 MU300 流量池的兼容补丁
 
-如果你的设备已经使用 `f50.iot` 集成版，且文件结构与[集成说明](integrations/mu300/README.md)一致，可研究 2026-10-22 新增的间隔补丁：
+如果你的设备已经使用 `f50.iot` 集成版，且文件结构与[集成说明](integrations/mu300/README.md)一致，可使用 v0.1.2 收录的间隔补丁；2026-12-02 新版流量管理页面另见[专项适配说明](integrations/mu300/README-20261202.md)：
 
 - 在原小鲸同步按钮旁设置 **5–1440 整数分钟**，默认 20 分钟。
 - 保存只修改间隔，保留卡号、SIM 绑定、额度和流量历史；自动任务每 5 秒读取设置，无需重启网络。
@@ -82,7 +82,8 @@
 ## 验证到哪一步
 
 - 源码检查与隔离测试覆盖 RA 策略、小鲸校正、失败保留、锁与间隔配置；不使用真实卡号，不修改真实路由或流量池。
-- 维护者已有集成部署验证过间隔控件显示、确认保存、20→30→20 分钟回读和原数据保留；没有等待完整周期或完成全新设备安装验收。
+- 维护者已在现有 F50 集成部署验收小鲸卡片、20 分钟间隔、同步确认取消与成功、CSV 导出和恢复预览、原值流量控制保存及手机布局。恢复预览与同步确认取消后未改动账本。
+- 30 分钟间隔保存回读与未等待完整周期的边界记录在[集成说明](integrations/mu300/README.md)；新版页面的哈希、补丁重放和界面验收记录在[专项适配说明](integrations/mu300/README-20261202.md)。
 - SDK 构建、独立 LuCI 页面的设备交互、开机、升级与卸载仍需分别验证。CI 通过不等于任意固件上都能安装，也不代表 Wi-Fi、WPA3 或整机稳定性已验证。
 
 [审查记录](docs/REVIEW.md) · [后续验收计划](docs/ROADMAP.md) · [更新记录](CHANGELOG.md)
